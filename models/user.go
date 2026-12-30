@@ -104,3 +104,65 @@ func (u *User) Authenticate(ctx context.Context) error {
 
 	return nil
 }
+
+var (
+	ErrUserNotFound  = errors.New("user not found")
+	ErrWrongPassword = errors.New("wrong password")
+)
+
+type Profile struct {
+	ID          int64     `json:"id"`
+	FirstName   string    `json:"first_name"`
+	LastName    string    `json:"last_name"`
+	Email       string    `json:"email"`
+	HouseNumber string    `json:"house_number"`
+	CreatedAt   time.Time `json:"created_at"`
+	HasAvatar   bool      `json:"has_avatar"`
+}
+
+func GetProfile(ctx context.Context, userID int64) (*Profile, error) {
+	const query = `
+		SELECT u.id, u.first_name, u.last_name, u.email, u.house_number, u.created_at,
+		       EXISTS (SELECT 1 FROM user_avatars a WHERE a.user_id = u.id)
+		FROM users u
+		WHERE u.id = $1 AND u.is_active = TRUE
+	`
+	var p Profile
+	err := db.DB.QueryRowContext(ctx, query, userID).Scan(
+		&p.ID, &p.FirstName, &p.LastName, &p.Email, &p.HouseNumber, &p.CreatedAt, &p.HasAvatar,
+	)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, ErrUserNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &p, nil
+}
+
+func ChangePassword(ctx context.Context, userID int64, currentPassword, newPassword string) error {
+	var currentHash string
+	err := db.DB.QueryRowContext(
+		ctx, `SELECT passwd FROM users WHERE id = $1 AND is_active = TRUE`, userID,
+	).Scan(&currentHash)
+	if errors.Is(err, sql.ErrNoRows) {
+		return ErrUserNotFound
+	}
+	if err != nil {
+		return err
+	}
+
+	if !utils.CompareHashedPassword(currentHash, currentPassword) {
+		return ErrWrongPassword
+	}
+
+	newHash, err := utils.HashPassword(newPassword)
+	if err != nil {
+		return err
+	}
+
+	_, err = db.DB.ExecContext(
+		ctx, `UPDATE users SET passwd = $1, updated_at = NOW() WHERE id = $2`, newHash, userID,
+	)
+	return err
+}

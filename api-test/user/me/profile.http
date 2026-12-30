@@ -1,0 +1,48 @@
+@token = <paste JWT from login>
+
+### Profile
+GET http://localhost:8080/users/me
+Authorization: {{token}}
+
+### Upload avatar (JPEG, PNG or WebP, max 2 MB)
+PUT http://localhost:8080/users/me/avatar
+Authorization: {{token}}
+Content-Type: multipart/form-data; boundary=X
+
+--X
+Content-Disposition: form-data; name="avatar"; filename="avatar.png"
+Content-Type: image/png
+
+< ./avatar.png
+--X--
+
+### Get avatar
+GET http://localhost:8080/users/me/avatar
+Authorization: {{token}}
+
+### Delete avatar
+DELETE http://localhost:8080/users/me/avatar
+Authorization: {{token}}
+
+### Change password
+PUT http://localhost:8080/users/me/password
+Authorization: {{token}}
+Content-Type: application/json
+
+{
+    "current_password": "old-password",
+    "new_password": "new-password-123"
+}
+
+### My subscriptions
+GET http://localhost:8080/trash/subscriptions
+Authorization: {{token}}
+
+### Replace subscriptions (empty list = unsubscribe from all)
+PUT http://localhost:8080/trash/subscriptions
+Authorization: {{token}}
+Content-Type: application/json
+
+{
+    "ids": [1, 2]
+}
