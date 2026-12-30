@@ -1,0 +1,9 @@
+POST http://localhost:8080/trash/subscribe
+Content-Type: application/json
+Authorization: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImRyc2NoaW5kbGVyLmFkYW1AZ21haWwuY29tIiwiZXhwIjoxNzk4NDY1ODQ1LCJpZCI6MX0.qhZl2Cmpl0rNAoND6_O0u7qHZeUECTDOATvVZZgJpGA
+
+{
+    "ids": [
+        1
+    ]
+}

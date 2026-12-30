@@ -1,0 +1,10 @@
+POST http://localhost:8080/users/register
+Content-Type: application/json
+
+{
+    "first_name": "Adam",
+    "last_name": "Schindler",
+    "email": "drschindler.adam@gmail.com",
+    "password": "Canadadry01",
+    "house_number": "L2"
+}

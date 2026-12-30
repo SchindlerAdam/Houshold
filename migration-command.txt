@@ -1,0 +1,8 @@
+set -a && source .env && set +a
+DB_URL="postgres://${USER}:${PASSWORD}@${HOST}:${PORT}/${DB_NAME}?sslmode=disable"
+
+# 1. Apply migration
+migrate -path ./migrations -database "$DB_URL" up
+
+# 2. Version check
+migrate -path ./migrations -database "$DB_URL" version
